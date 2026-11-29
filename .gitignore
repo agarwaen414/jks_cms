@@ -71,3 +71,4 @@ __extensions/.keep
 
 # The secrets of examples/docker/demo-docker-compose.yml.
 /examples/docker/.env
+/deploy/oracle/.env

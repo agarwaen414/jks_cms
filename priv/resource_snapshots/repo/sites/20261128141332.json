@@ -1,0 +1,280 @@
+{
+  "attributes": [
+    {
+      "allow_nil?": false,
+      "default": "fragment(\"gen_random_uuid()\")",
+      "generated?": false,
+      "precision": null,
+      "primary_key?": true,
+      "references": null,
+      "scale": null,
+      "size": null,
+      "source": "id",
+      "type": "uuid"
+    },
+    {
+      "allow_nil?": false,
+      "default": "nil",
+      "generated?": false,
+      "precision": null,
+      "primary_key?": false,
+      "references": null,
+      "scale": null,
+      "size": null,
+      "source": "name",
+      "type": "text"
+    },
+    {
+      "allow_nil?": false,
+      "default": "nil",
+      "generated?": false,
+      "precision": null,
+      "primary_key?": false,
+      "references": null,
+      "scale": null,
+      "size": null,
+      "source": "host",
+      "type": "text"
+    },
+    {
+      "allow_nil?": true,
+      "default": "0",
+      "generated?": false,
+      "precision": null,
+      "primary_key?": false,
+      "references": null,
+      "scale": null,
+      "size": null,
+      "source": "priority",
+      "type": "bigint"
+    },
+    {
+      "allow_nil?": true,
+      "default": "true",
+      "generated?": false,
+      "precision": null,
+      "primary_key?": false,
+      "references": null,
+      "scale": null,
+      "size": null,
+      "source": "active",
+      "type": "boolean"
+    },
+    {
+      "allow_nil?": true,
+      "default": "\"hybrid\"",
+      "generated?": false,
+      "precision": null,
+      "primary_key?": false,
+      "references": null,
+      "scale": null,
+      "size": null,
+      "source": "mode",
+      "type": "text"
+    },
+    {
+      "allow_nil?": true,
+      "default": "nil",
+      "generated?": false,
+      "precision": null,
+      "primary_key?": false,
+      "references": null,
+      "scale": null,
+      "size": null,
+      "source": "frontend_domain",
+      "type": "text"
+    },
+    {
+      "allow_nil?": true,
+      "default": "[]",
+      "generated?": false,
+      "precision": null,
+      "primary_key?": false,
+      "references": null,
+      "scale": null,
+      "size": null,
+      "source": "allowed_origins",
+      "type": [
+        "array",
+        "text"
+      ]
+    },
+    {
+      "allow_nil?": true,
+      "default": "false",
+      "generated?": false,
+      "precision": null,
+      "primary_key?": false,
+      "references": null,
+      "scale": null,
+      "size": null,
+      "source": "master",
+      "type": "boolean"
+    },
+    {
+      "allow_nil?": false,
+      "default": "fragment(\"(now() AT TIME ZONE 'utc')\")",
+      "generated?": false,
+      "precision": null,
+      "primary_key?": false,
+      "references": null,
+      "scale": null,
+      "size": null,
+      "source": "inserted_at",
+      "type": "utc_datetime_usec"
+    },
+    {
+      "allow_nil?": false,
+      "default": "fragment(\"(now() AT TIME ZONE 'utc')\")",
+      "generated?": false,
+      "precision": null,
+      "primary_key?": false,
+      "references": null,
+      "scale": null,
+      "size": null,
+      "source": "updated_at",
+      "type": "utc_datetime_usec"
+    },
+    {
+      "allow_nil?": true,
+      "default": "nil",
+      "generated?": false,
+      "precision": null,
+      "primary_key?": false,
+      "references": null,
+      "scale": null,
+      "size": null,
+      "source": "archived_at",
+      "type": "utc_datetime_usec"
+    }
+  ],
+  "base_filter": "(archived_at IS NULL)",
+  "check_constraints": [
+    {
+      "attribute": [
+        "name"
+      ],
+      "base_filter": "(archived_at IS NULL)",
+      "check": "length(name) >= 3 AND length(name) <= 70",
+      "name": "name_length_check"
+    },
+    {
+      "attribute": [
+        "host"
+      ],
+      "base_filter": "(archived_at IS NULL)",
+      "check": "length(host) >= 3 AND length(host) <= 200",
+      "name": "host_length_check"
+    },
+    {
+      "attribute": [
+        "priority"
+      ],
+      "base_filter": "(archived_at IS NULL)",
+      "check": "priority >= 0 AND priority <= 100",
+      "name": "priority_range_check"
+    },
+    {
+      "attribute": [
+        "mode"
+      ],
+      "base_filter": "(archived_at IS NULL)",
+      "check": "mode IN ('api_only', 'phoenix_only', 'hybrid')",
+      "name": "mode_values_check"
+    },
+    {
+      "attribute": [
+        "name",
+        "host"
+      ],
+      "base_filter": "(archived_at IS NULL)",
+      "check": "name != '' AND host != ''",
+      "name": "no_empty_strings"
+    }
+  ],
+  "create_table_options": null,
+  "custom_indexes": [],
+  "custom_statements": [
+    {
+      "after_tables": [],
+      "code?": false,
+      "down": "DROP FUNCTION IF EXISTS prevent_archived_site_updates();",
+      "global?": false,
+      "name": "prevent_archived_updates_function",
+      "up": "CREATE OR REPLACE FUNCTION prevent_archived_site_updates()\nRETURNS TRIGGER AS $$\nBEGIN\n  -- Allow unarchiving (archived_at: NOT NULL -> NULL)\n  IF OLD.archived_at IS NOT NULL AND NEW.archived_at IS NULL THEN\n    RETURN NEW;\n  END IF;\n\n  -- Prevent other updates on archived records\n  IF OLD.archived_at IS NOT NULL THEN\n    RAISE EXCEPTION 'Cannot update archived site'\n      USING ERRCODE = 'check_violation';\n  END IF;\n\n  RETURN NEW;\nEND;\n$$ LANGUAGE plpgsql;\n"
+    },
+    {
+      "after_tables": [],
+      "code?": false,
+      "down": "DROP TRIGGER IF EXISTS prevent_archived_updates_trigger ON sites;",
+      "global?": false,
+      "name": "prevent_archived_updates_trigger",
+      "up": "CREATE TRIGGER prevent_archived_updates_trigger\n  BEFORE UPDATE ON sites\n  FOR EACH ROW\n  EXECUTE FUNCTION prevent_archived_site_updates();\n"
+    },
+    {
+      "after_tables": [],
+      "code?": false,
+      "down": "DROP FUNCTION IF EXISTS ensure_single_master_site();",
+      "global?": false,
+      "name": "ensure_single_master_function",
+      "up": "CREATE OR REPLACE FUNCTION ensure_single_master_site()\nRETURNS TRIGGER AS $$\nBEGIN\n  -- Only check if setting master to true\n  IF NEW.master = true THEN\n    -- Check if another master site already exists\n    IF EXISTS (\n      SELECT 1 FROM sites\n      WHERE master = true\n      AND id != NEW.id\n      AND archived_at IS NULL\n    ) THEN\n      RAISE EXCEPTION 'Only one master site is allowed'\n        USING ERRCODE = 'check_violation';\n    END IF;\n  END IF;\n\n  RETURN NEW;\nEND;\n$$ LANGUAGE plpgsql;\n"
+    },
+    {
+      "after_tables": [],
+      "code?": false,
+      "down": "DROP TRIGGER IF EXISTS ensure_single_master_trigger ON sites;",
+      "global?": false,
+      "name": "ensure_single_master_trigger",
+      "up": "CREATE TRIGGER ensure_single_master_trigger\n  BEFORE INSERT OR UPDATE ON sites\n  FOR EACH ROW\n  EXECUTE FUNCTION ensure_single_master_site();\n"
+    },
+    {
+      "after_tables": [],
+      "code?": false,
+      "down": "DROP INDEX IF EXISTS unique_master_site;",
+      "global?": false,
+      "name": "create_partial_unique_index_master",
+      "up": "CREATE UNIQUE INDEX unique_master_site\nON sites (master)\nWHERE master = true AND archived_at IS NULL;\n"
+    }
+  ],
+  "has_create_action": true,
+  "hash": "35AB5BD51651BC4CB191B0538E0E442AB37665840313FD638A18D92B6A980DB4",
+  "identities": [
+    {
+      "all_tenants?": false,
+      "base_filter": "(archived_at IS NULL)",
+      "index_name": "sites_unique_host_index",
+      "keys": [
+        {
+          "type": "atom",
+          "value": "host"
+        }
+      ],
+      "name": "unique_host",
+      "nils_distinct?": true,
+      "where": null
+    },
+    {
+      "all_tenants?": false,
+      "base_filter": "(archived_at IS NULL)",
+      "index_name": "sites_unique_name_index",
+      "keys": [
+        {
+          "type": "atom",
+          "value": "name"
+        }
+      ],
+      "name": "unique_name",
+      "nils_distinct?": true,
+      "where": null
+    }
+  ],
+  "multitenancy": {
+    "attribute": null,
+    "global": null,
+    "strategy": null
+  },
+  "repo": "Elixir.MishkaCms.Repo",
+  "schema": null,
+  "table": "sites",
+  "temporal": null
+}

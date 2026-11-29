@@ -1,0 +1,342 @@
+{
+  "attributes": [
+    {
+      "allow_nil?": false,
+      "default": "fragment(\"gen_random_uuid()\")",
+      "generated?": false,
+      "precision": null,
+      "primary_key?": true,
+      "references": null,
+      "scale": null,
+      "size": null,
+      "source": "id",
+      "type": "uuid"
+    },
+    {
+      "allow_nil?": false,
+      "default": "nil",
+      "generated?": false,
+      "precision": null,
+      "primary_key?": false,
+      "references": null,
+      "scale": null,
+      "size": null,
+      "source": "name",
+      "type": "text"
+    },
+    {
+      "allow_nil?": false,
+      "default": "nil",
+      "generated?": false,
+      "precision": null,
+      "primary_key?": false,
+      "references": null,
+      "scale": null,
+      "size": null,
+      "source": "path",
+      "type": "text"
+    },
+    {
+      "allow_nil?": true,
+      "default": "nil",
+      "generated?": false,
+      "precision": null,
+      "primary_key?": false,
+      "references": null,
+      "scale": null,
+      "size": null,
+      "source": "root_layout_template",
+      "type": "text"
+    },
+    {
+      "allow_nil?": true,
+      "default": "\"heex\"",
+      "generated?": false,
+      "precision": null,
+      "primary_key?": false,
+      "references": null,
+      "scale": null,
+      "size": null,
+      "source": "format",
+      "type": "text"
+    },
+    {
+      "allow_nil?": true,
+      "default": "0",
+      "generated?": false,
+      "precision": null,
+      "primary_key?": false,
+      "references": null,
+      "scale": null,
+      "size": null,
+      "source": "priority",
+      "type": "bigint"
+    },
+    {
+      "allow_nil?": true,
+      "default": "%{}",
+      "generated?": false,
+      "precision": null,
+      "primary_key?": false,
+      "references": null,
+      "scale": null,
+      "size": null,
+      "source": "extra",
+      "type": "map"
+    },
+    {
+      "allow_nil?": true,
+      "default": "[]",
+      "generated?": false,
+      "precision": null,
+      "primary_key?": false,
+      "references": null,
+      "scale": null,
+      "size": null,
+      "source": "error_pages",
+      "type": [
+        "array",
+        "map"
+      ]
+    },
+    {
+      "allow_nil?": true,
+      "default": "[]",
+      "generated?": false,
+      "precision": null,
+      "primary_key?": false,
+      "references": null,
+      "scale": null,
+      "size": null,
+      "source": "helpers",
+      "type": [
+        "array",
+        "map"
+      ]
+    },
+    {
+      "allow_nil?": true,
+      "default": "true",
+      "generated?": false,
+      "precision": null,
+      "primary_key?": false,
+      "references": null,
+      "scale": null,
+      "size": null,
+      "source": "active",
+      "type": "boolean"
+    },
+    {
+      "allow_nil?": true,
+      "default": "false",
+      "generated?": false,
+      "precision": null,
+      "primary_key?": false,
+      "references": null,
+      "scale": null,
+      "size": null,
+      "source": "precompile",
+      "type": "boolean"
+    },
+    {
+      "allow_nil?": false,
+      "default": "nil",
+      "generated?": false,
+      "precision": null,
+      "primary_key?": false,
+      "references": null,
+      "scale": null,
+      "size": null,
+      "source": "preview_token",
+      "type": "text"
+    },
+    {
+      "allow_nil?": false,
+      "default": "fragment(\"(now() AT TIME ZONE 'utc')\")",
+      "generated?": false,
+      "precision": null,
+      "primary_key?": false,
+      "references": null,
+      "scale": null,
+      "size": null,
+      "source": "inserted_at",
+      "type": "utc_datetime_usec"
+    },
+    {
+      "allow_nil?": false,
+      "default": "fragment(\"(now() AT TIME ZONE 'utc')\")",
+      "generated?": false,
+      "precision": null,
+      "primary_key?": false,
+      "references": null,
+      "scale": null,
+      "size": null,
+      "source": "updated_at",
+      "type": "utc_datetime_usec"
+    },
+    {
+      "allow_nil?": false,
+      "default": "nil",
+      "generated?": false,
+      "precision": null,
+      "primary_key?": false,
+      "references": {
+        "deferrable": false,
+        "destination_attribute": "id",
+        "destination_attribute_default": null,
+        "destination_attribute_generated": null,
+        "index?": false,
+        "index_where": null,
+        "match_tenant?": false,
+        "match_type": null,
+        "match_with": null,
+        "multitenancy": {
+          "attribute": null,
+          "global": null,
+          "strategy": null
+        },
+        "name": "error_pages_site_id_fkey",
+        "on_delete": "delete",
+        "on_update": null,
+        "primary_key?": true,
+        "schema": "public",
+        "table": "sites"
+      },
+      "scale": null,
+      "size": null,
+      "source": "site_id",
+      "type": "uuid"
+    },
+    {
+      "allow_nil?": true,
+      "default": "nil",
+      "generated?": false,
+      "precision": null,
+      "primary_key?": false,
+      "references": null,
+      "scale": null,
+      "size": null,
+      "source": "archived_at",
+      "type": "utc_datetime_usec"
+    }
+  ],
+  "base_filter": "(archived_at IS NULL)",
+  "check_constraints": [
+    {
+      "attribute": [
+        "name"
+      ],
+      "base_filter": "(archived_at IS NULL)",
+      "check": "length(name) >= 3 AND length(name) <= 200",
+      "name": "name_length_check"
+    },
+    {
+      "attribute": [
+        "path"
+      ],
+      "base_filter": "(archived_at IS NULL)",
+      "check": "length(path) >= 1 AND length(path) <= 255",
+      "name": "path_length_check"
+    },
+    {
+      "attribute": [
+        "priority"
+      ],
+      "base_filter": "(archived_at IS NULL)",
+      "check": "priority >= 0 AND priority <= 100",
+      "name": "priority_range_check"
+    },
+    {
+      "attribute": [
+        "name",
+        "path"
+      ],
+      "base_filter": "(archived_at IS NULL)",
+      "check": "name != '' AND path != ''",
+      "name": "no_empty_strings"
+    }
+  ],
+  "create_table_options": null,
+  "custom_indexes": [],
+  "custom_statements": [
+    {
+      "after_tables": [],
+      "code?": false,
+      "down": "DROP FUNCTION IF EXISTS prevent_archived_error_page_updates();",
+      "global?": false,
+      "name": "prevent_archived_error_page_updates_function",
+      "up": "CREATE OR REPLACE FUNCTION prevent_archived_error_page_updates()\nRETURNS TRIGGER AS $$\nBEGIN\n  -- Allow unarchiving (archived_at: NOT NULL -> NULL)\n  IF OLD.archived_at IS NOT NULL AND NEW.archived_at IS NULL THEN\n    RETURN NEW;\n  END IF;\n\n  -- Prevent other updates on archived records\n  IF OLD.archived_at IS NOT NULL THEN\n    RAISE EXCEPTION 'Cannot update archived error page'\n      USING ERRCODE = 'check_violation';\n  END IF;\n\n  RETURN NEW;\nEND;\n$$ LANGUAGE plpgsql;\n"
+    },
+    {
+      "after_tables": [],
+      "code?": false,
+      "down": "DROP TRIGGER IF EXISTS prevent_archived_error_page_updates_trigger ON error_pages;",
+      "global?": false,
+      "name": "prevent_archived_error_page_updates_trigger",
+      "up": "CREATE TRIGGER prevent_archived_error_page_updates_trigger\n  BEFORE UPDATE ON error_pages\n  FOR EACH ROW\n  EXECUTE FUNCTION prevent_archived_error_page_updates();\n"
+    }
+  ],
+  "has_create_action": true,
+  "hash": "2D30F63412AF6B6945A32A4136D4745C9A42D869EBC6E44936655E1CF115EA8E",
+  "identities": [
+    {
+      "all_tenants?": true,
+      "base_filter": "(archived_at IS NULL)",
+      "index_name": "error_pages_unique_name_per_site_index",
+      "keys": [
+        {
+          "type": "atom",
+          "value": "name"
+        },
+        {
+          "type": "atom",
+          "value": "site_id"
+        }
+      ],
+      "name": "unique_name_per_site",
+      "nils_distinct?": false,
+      "where": null
+    },
+    {
+      "all_tenants?": true,
+      "base_filter": "(archived_at IS NULL)",
+      "index_name": "error_pages_unique_path_per_site_index",
+      "keys": [
+        {
+          "type": "atom",
+          "value": "path"
+        },
+        {
+          "type": "atom",
+          "value": "site_id"
+        }
+      ],
+      "name": "unique_path_per_site",
+      "nils_distinct?": false,
+      "where": null
+    },
+    {
+      "all_tenants?": true,
+      "base_filter": "(archived_at IS NULL)",
+      "index_name": "error_pages_unique_preview_token_index",
+      "keys": [
+        {
+          "type": "atom",
+          "value": "preview_token"
+        }
+      ],
+      "name": "unique_preview_token",
+      "nils_distinct?": true,
+      "where": null
+    }
+  ],
+  "multitenancy": {
+    "attribute": "site_id",
+    "global": false,
+    "strategy": "attribute"
+  },
+  "repo": "Elixir.MishkaCms.Repo",
+  "schema": null,
+  "table": "error_pages",
+  "temporal": null
+}

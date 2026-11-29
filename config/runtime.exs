@@ -47,8 +47,10 @@ if config_env() == :prod do
 
   maybe_ipv6 = if System.get_env("ECTO_IPV6") in ~w(true 1), do: [:inet6], else: []
 
+  # TLS to Postgres: on for a hosted database (Neon, Supabase), off for the Postgres container on
+  # the same host (deploy/oracle), which listens only on the private Docker network.
   config :mishka_cms, MishkaCms.Repo,
-    # ssl: true,
+    ssl: System.get_env("DATABASE_SSL") in ~w(true 1),
     url: database_url,
     pool_size: String.to_integer(System.get_env("POOL_SIZE") || "10"),
     # For machines with several cores, consider starting multiple pools of `pool_size`

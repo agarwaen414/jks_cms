@@ -1,0 +1,96 @@
+# Production stack for one Oracle Cloud Always Free VM (Ampere A1, arm64). See README.md here.
+#
+#   caddy  :80/:443, automatic HTTPS (Let's Encrypt), proxies to app
+#   app    Mishka CMS, built from the Dockerfile at the repo root, on the VM itself
+#   migrate runs /app/bin/migrate once before app starts
+#   db     Postgres 18, reachable only on the private compose network
+#
+# Secrets live in .env next to this file (make it with ./init-env.sh). Never commit .env.
+
+name: jks_cms
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
+x-mishka-env: &mishka-env
+  DATABASE_URL: ${DATABASE_URL:?run ./init-env.sh}
+  DATABASE_SSL: ${DATABASE_SSL:-false}
+  SECRET_KEY_BASE: ${SECRET_KEY_BASE:?run ./init-env.sh}
+  TOKEN_SIGNING_SECRET: ${TOKEN_SIGNING_SECRET:?run ./init-env.sh}
+  SESSION_SIGNING_SALT: ${SESSION_SIGNING_SALT:?run ./init-env.sh}
+  MISHKA_SETUP_TOKEN: ${MISHKA_SETUP_TOKEN:?run ./init-env.sh}
+  CODE_SIGNING_KEY: ${CODE_SIGNING_KEY:-}
+  PAGE_CODE: ${PAGE_CODE:-on}
+  POOL_SIZE: ${POOL_SIZE:-10}
+
+services:
+  db:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: mishka
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run ./init-env.sh}
+      POSTGRES_DB: mishka_cms
+    # Postgres 18 keeps its data under /var/lib/postgresql, not /var/lib/postgresql/data.
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mishka -d mishka_cms -h 127.0.0.1"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    logging: *logging
+
+  migrate:
+    image: jks_cms:latest
+    pull_policy: never
+    command: ["/app/bin/migrate"]
+    environment: *mishka-env
+    depends_on:
+      db:
+        condition: service_healthy
+    logging: *logging
+
+  app:
+    image: jks_cms:latest
+    build:
+      context: ../..
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment: *mishka-env
+    # Mnesia, the installer's store, runtime extensions and every uploaded file. Must persist.
+    volumes:
+      - mishka_data:/app/mishka_data
+    expose:
+      - "4000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    logging: *logging
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      CMS_DOMAINS: ${CMS_DOMAINS:?set CMS_DOMAINS in .env}
+      ACME_EMAIL: ${ACME_EMAIL:?set ACME_EMAIL in .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - app
+    logging: *logging
+
+volumes:
+  postgres_data:
+  mishka_data:
+  caddy_data:
+  caddy_config:
