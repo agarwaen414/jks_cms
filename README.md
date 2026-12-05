@@ -1,104 +1,123 @@
-<div align="center">
+# JKS CMS
 
-[![Buy Me a Coffee](https://img.shields.io/badge/Buy_Me_a_Coffee-mishkagroup-ffdd00?style=flat-square&logo=buy-me-a-coffee&logoColor=black)](https://www.buymeacoffee.com/mishkagroup)
-[![GitHub Sponsors](https://img.shields.io/badge/GitHub_Sponsors-mishka--group-ea4aaa?style=flat-square&logo=github)](https://github.com/sponsors/mishka-group)
-[![Discord](https://img.shields.io/badge/Discord-Mishka_Tools-5865F2?style=flat-square&logo=discord&logoColor=white)](https://discord.gg/m4zdCJjDJg)
+JKS Digital's content management system: our own install of
+[Mishka CMS](https://github.com/mishka-group/mishka_cms), an open-source real-time CMS built on
+Elixir, Phoenix LiveView and Ash. One install runs many websites: each site has its own domain,
+languages, users and content, and pages publish from the browser without a redeploy.
 
-# Mishka CMS
+This repository is a copy of the upstream `mishka_cms` application with our own migrations,
+configuration and deployment. The CMS engine and its extensions are Hex packages listed in
+`mix.exs`; we don't modify them here.
 
-**An [open source real-time CMS](https://mishka.tools/cms) for Elixir and Phoenix LiveView. One install runs many websites.**
+- **Using the CMS:** [Mishka CMS documentation](https://mishka.tools/cms/docs)
+- **Deploying:** [deploy/oracle/README.md](deploy/oracle/README.md)
+- **Agent and contributor rules:** [AGENTS.md](AGENTS.md)
 
-[Website](https://mishka.tools/cms) · [Documentation](https://mishka.tools/cms/docs) · [Admin preview](https://mishka.tools/cms#demo) · [Discord](https://discord.gg/m4zdCJjDJg) · [Hire us](https://mishka.tools/hire-us)
+## What differs from upstream
 
-</div>
+| Change | Where | Why |
+|---|---|---|
+| Migrations are committed | `priv/repo/migrations`, `priv/resource_snapshots` | Upstream leaves them out of git because each install generates its own. The Docker build fails without them. |
+| Oban migration added by hand | `priv/repo/migrations/20000101000000_add_oban.exs` | `mix ash.codegen` doesn't create Oban's tables. Without them the app crashes on boot. |
+| Database TLS is a switch | `config/runtime.exs`, `DATABASE_SSL` | Off for the Postgres container on our VM, on for a hosted database like Neon. |
+| Production stack | `deploy/oracle/` | Docker Compose with Caddy (HTTPS), the app and Postgres on one Oracle Cloud Always Free VM. |
 
-## 📖 What is Mishka CMS?
+Keep this table current when you change something upstream also has. It's what you check when an
+upstream merge conflicts.
 
-Mishka CMS is an [open source real-time CMS](https://mishka.tools/cms) built on Elixir, Phoenix LiveView and the Ash framework. You build pages in the browser, publish them without a redeploy, and run many websites from one install.
+## Local development
 
-This repository is the application that runs it: the Phoenix endpoint, the router, the release scripts and the Dockerfile. The engine and the extensions are packages it loads from Hex.
-
-## ✨ Why Mishka CMS
-
-- 🌐 **[Many websites, one install](https://mishka.tools/cms/docs/sites-and-masters)**: each brand, client or market gets its own site with its own domain, languages, users and content. One master account runs them all.
-- 🎨 **[Visual page builder](https://mishka.tools/cms/docs/build-a-page)**: place sections and components on a live canvas, edit text in place and check every screen size. The code behind the page is one click away.
-- ⚡ **[Publish without a redeploy](https://mishka.tools/cms/docs/how-pages-reach-visitors)**: pages, layouts and components live in the database and compile while the app runs. Visitors with the page open get the new styles at once.
-- 📝 **[Drafts and versions](https://mishka.tools/cms/docs/drafts-and-versions)**: your work saves to a draft, teammates [review it from a link](https://mishka.tools/cms/docs/share-a-draft), and every earlier version can be restored.
-- 🔍 **[SEO with no setup](https://mishka.tools/cms/docs/page-seo)**: every page ships with its title, description, canonical link, social preview and structured data, and pages without an image get a share card drawn for them. Each site has its own sitemap and robots.txt.
-- 🌍 **[Every language you publish in](https://mishka.tools/cms/docs/languages)**: one site serves several languages, with addresses like `/fa/blog`, [translated pages](https://mishka.tools/cms/docs/translate-a-page) and [interface words](https://mishka.tools/cms/docs/translate-interface), and dates and numbers in each language's own format.
-- 🔐 **[Secure sign-in](https://mishka.tools/cms/docs/secure-sign-in)**: passwords or emailed sign-in links, two-step sign-in with an authenticator app, rate limits, and a captcha from Cloudflare Turnstile, Google reCAPTCHA or hCaptcha.
-- 🛡️ **[Permissions you can read](https://mishka.tools/cms/docs/permissions)**: names like `admin:dashboard:blog:post`, with wildcards, kept apart for the dashboard and the API. [Lock a page](https://mishka.tools/cms/docs/lock-a-page) or a post to members.
-- 🔌 **[Headless, coupled or both](https://mishka.tools/cms/docs/headless-or-coupled)**: a site serves its own pages, a [JSON:API](https://mishka.tools/cms/docs/json-api) for your frontend, or both. The API comes with an OpenAPI spec and Swagger UI.
-- 🧩 **[Plugins instead of forks](https://mishka.tools/cms/docs/extensions-and-plugins)**: every action fires a named [event](https://mishka.tools/cms/docs/plugin-events) such as `blog:comment:after_create`, and your plugin hooks in by priority.
-- 🧱 **[Components and UI kits](https://mishka.tools/cms/docs/components-and-ui-kits)**: install a kit of ready components, [write your own](https://mishka.tools/cms/docs/custom-code), and reuse [snippets and design tokens](https://mishka.tools/cms/docs/snippets-and-tokens) across a site.
-- 🧰 **Everything a site needs**: a [media library](https://mishka.tools/cms/docs/media), [forms](https://mishka.tools/cms/docs/add-a-form), [redirects](https://mishka.tools/cms/docs/redirects), [email delivery](https://mishka.tools/cms/docs/send-email) and an [activity log](https://mishka.tools/cms/docs/activity-log) of every change.
-- 🤖 **[Bring your own AI model](https://mishka.tools/cms/docs/connect-an-ai-model)**: connect a model to the editor's Assistant with one Elixir module, and undo its edits like your own.
-
-## 🚀 Get started
-
-Follow **[Install Mishka CMS and sign in](https://mishka.tools/cms/docs/install)**, then [build your first site](https://mishka.tools/cms/docs/first-site) and [start a blog](https://mishka.tools/cms/docs/start-a-blog). In short, with Elixir 1.20 or newer, PostgreSQL and [bun](https://bun.sh):
+You need Erlang 29.1.2 and Elixir 1.20.5 (see `.tool-versions`; `asdf install` sets them up),
+PostgreSQL, and [bun](https://bun.sh).
 
 ```bash
-git clone https://github.com/mishka-group/mishka_cms.git && cd mishka_cms
+git clone https://github.com/agarwaen414/jks_cms.git && cd jks_cms
 mix deps.get && mix assets.setup
-mix ecto.create && mix oban.install --yes
-mix ash.codegen cms_with_extensions && mix ash.migrate
+mix ecto.create && mix ash.migrate
 mix assets.build && mix phx.server
 ```
 
-Open <http://localhost:4000>, and the install wizard creates the master admin and the first site. `mix run priv/repo/dev_seeds.exs` fills a development database with sample sites and content. Without a local Elixir or PostgreSQL, use the development container in [`examples/docker`](examples/docker/dev-docker-compose.yml).
+Open <http://localhost:4000>, and the install wizard creates the master admin and the first site.
+To fill a development database with sample sites and content, run
+`mix run priv/repo/dev_seeds.exs`.
 
-## 🧪 Try the demo image
+**Don't run** `mix oban.install` or `mix dev_reset`, which upstream's README mentions. The
+migrations are already committed, so `oban.install` would create a duplicate Oban migration, and
+`dev_reset` regenerates every migration from scratch.
+
+### Changing the database schema
+
+When a package upgrade or a change to `ash_domains` in `config/config.exs` changes the resources,
+generate a migration and commit it together with its snapshots:
 
 ```bash
-docker pull ghcr.io/mishka-group/mishka_cms-demo:0.0.3
+mix ash.codegen <short_description>
+git add priv/repo/migrations priv/resource_snapshots
 ```
 
-[`demo-docker-compose.yml`](examples/docker/demo-docker-compose.yml) starts it with PostgreSQL 18 and explains the secrets. Open `/install?token=...` with your `MISHKA_SETUP_TOKEN`. The demo is for trying only: its migrations belong to one release, so a newer demo needs a fresh database.
+The Docker build runs `mix ash.codegen --check` and fails if you forget.
 
-## 🚢 Deploy
+### Building the production image locally
 
-A real install is your own copy of this repository, built with its `Dockerfile`.
+With Docker or Podman (Podman needs at least 6 GiB of VM memory, or the build gets killed):
 
-1. Generate the migrations for the extensions you load and commit them: run `mix oban.install --yes` and `mix ash.codegen first_install`, then commit `priv/repo/migrations` and `priv/resource_snapshots`. The build fails without them.
-2. Run the image with `DATABASE_URL`, `SECRET_KEY_BASE`, `TOKEN_SIGNING_SECRET` and `SESSION_SIGNING_SALT`, and with `MISHKA_SETUP_TOKEN` for the first run.
-3. Mount a volume at `MISHKA_DATA_DIR` (`/app/mishka_data`), and run `/app/bin/migrate` before `/app/bin/server`.
+```bash
+podman build -t jks_cms:latest .
+```
 
-To upgrade, bump the Mishka packages in `mix.exs`, run `mix deps.update` for them and `mix ash.codegen upgrade_<version>`, commit what it wrote and deploy. `mix dev_reset` regenerates every migration, so keep it to throwaway development databases.
+## Deploying
 
-## 🧩 The Mishka CMS family
+Production runs on one Oracle Cloud Always Free arm64 VM. The image is built on the VM itself, so
+there is no registry and no CI secrets. For first-time setup, follow
+[deploy/oracle/README.md](deploy/oracle/README.md). It covers creating the VM, firewall rules, DNS,
+secrets, backups and restores.
 
-- **[Mishka CMS Core, the Elixir CMS engine](https://mishka.tools/cms/docs)**: sites, pages, permissions, the runtime compiler and the JSON:API.
-- **[Mishka CMS Builder, the visual page editor](https://mishka.tools/cms/docs/build-a-page)**: the live canvas, drafts, history and review notes.
-- **[Mishka Blog, the blog extension](https://mishka.tools/cms/extensions/blog)**: posts, categories, tags, authors and moderated comments.
-- **[Mishka Document, the documentation extension](https://mishka.tools/cms/extensions/documentation)**: versioned docs, proposed changes as drafts, and issue tracking.
-- **[Mishka CMS Migration, the migration extension](https://mishka.tools/cms/extensions/migration)**: moves a WordPress site into Mishka CMS, with a dry run first.
-- **[Mishka Gervaz, the admin DSL for Ash](https://mishka.tools/gervaz)**: the toolkit the admin screens are built with.
-- **[Mishka Installer, plugins and events for Elixir](https://mishka.tools/installer)**: the event system every plugin hooks into.
-- **[Mishka Chelekom, Phoenix LiveView components](https://mishka.tools/chelekom)**: the UI kits the install wizard offers.
-- **[Mishka Pay, the payment SDK for Elixir](https://mishka.tools/pay)**: one set of calls for Stripe and PayPal, with providers as plugins and each site keeping its own keys.
-- **Sign-in providers**: [Google](https://github.com/mishka-group/mishka_cms_auth_google), [GitHub](https://github.com/mishka-group/mishka_cms_auth_github), [Slack](https://github.com/mishka-group/mishka_cms_auth_slack) and [Discord](https://github.com/mishka-group/mishka_cms_auth_discord).
+To deploy a new commit, push it to `main`, then on the VM:
 
-## 📚 Documentation
+```bash
+~/jks_cms/deploy/oracle/deploy.sh
+```
 
-- [Mishka CMS documentation](https://mishka.tools/cms/docs): tutorials, how-to guides, reference and concepts
-- The [Blog extension docs](https://mishka.tools/cms/extensions/blog/docs) and the [Documentation extension docs](https://mishka.tools/cms/extensions/documentation/docs)
-- [Mishka Installer documentation](https://mishka.tools/installer/docs), for plugins and events
-- The [Mishka Open-Source Blog Engine](https://mishka.tools/blog), for releases and articles
-  * [Mishka CMS 0.0.3: A Stable Editor and Smarter Phoenix LiveView Admin](https://mishka.tools/blog/mishka-cms-0-0-3-stable-visual-editor-admin-blog-feeds-phoenix-liveview-elixir-cms)
-  * [Mishka CMS 0.0.2: Visual Editor Package and Faster Previews](https://mishka.tools/blog/mishka-cms-0-0-2-visual-editor-package-phoenix-liveview-cms-elixir)
-  * [Introducing Mishka CMS: How We Built a Runtime CMS on Phoenix LiveView](https://mishka.tools/blog/mishka-cms-0-0-1-realtime-runtime-cms-for-elixir-and-phoenix)
+### Environment variables
 
-## 💬 Community and support
+`deploy/oracle/init-env.sh` generates all of these into `deploy/oracle/.env`.
 
-- Chat with the team and other users on [Discord](https://discord.gg/m4zdCJjDJg).
-- Report a bug or ask a question in [GitHub issues](https://github.com/mishka-group/mishka_cms/issues).
-- For a custom extension, a migration from another CMS or priority support, [hire the Mishka team](https://mishka.tools/hire-us).
+| Variable | Required | Purpose |
+|---|---|---|
+| `DATABASE_URL` | yes | `ecto://user:pass@host/db` |
+| `DATABASE_SSL` | no | `true` for a hosted database (Neon, Supabase) |
+| `SECRET_KEY_BASE` | yes | Signs and encrypts cookies |
+| `TOKEN_SIGNING_SECRET` | yes | Signs auth tokens |
+| `SESSION_SIGNING_SALT` | yes | Session cookie salt |
+| `MISHKA_SETUP_TOKEN` | first run | Required to open `/install?token=…` and create the master user |
+| `CODE_SIGNING_KEY` | recommended | Signs the code stored in pages so code injected straight into the database never runs. **Don't lose it:** without it, existing page code stops running until it's re-signed with `mix mishka.resign_code`. |
+| `PAGE_CODE` | no | `off` blocks everyone from writing new page code |
+| `MISHKA_DATA_DIR` | set in the image | `/app/mishka_data`: uploads, Mnesia and extensions. **Must be on a persistent volume.** |
+| `TRUSTED_PROXY_RANGES` | no | Proxy IP ranges whose `X-Forwarded-For` is trusted. Defaults to Cloudflare's. |
 
-## 💖 Support the project
+## Updating from upstream
 
-Mishka CMS is free and open source. You can support its development through [GitHub Sponsors](https://github.com/sponsors/mishka-group) or [Buy Me a Coffee](https://www.buymeacoffee.com/mishkagroup).
+`upstream` is the Mishka repository:
 
-## 📜 License
+```bash
+git remote add upstream https://github.com/mishka-group/mishka_cms.git   # once
+git fetch upstream
+git checkout -b update-upstream
+git merge upstream/main
+```
 
-Apache License 2.0. See [LICENSE](LICENSE).
+- **README.md conflicts:** keep ours with `git checkout --ours README.md`. Upstream's current
+  README is [on GitHub](https://github.com/mishka-group/mishka_cms#readme).
+- **Package versions changed:** run `mix deps.get`, then `mix ash.codegen upgrade_<version>` if
+  the resources changed, and commit the result.
+- Run the tests and build the image before merging into `main`.
+
+Release notes for each Mishka version are on the
+[Mishka blog](https://mishka.tools/blog) and in [CHANGELOG.md](CHANGELOG.md).
+
+## License
+
+Mishka CMS is © Mishka Group contributors and licensed under the
+[Apache License 2.0](LICENSE). This repository keeps that license and its notices
+([LICENSES/](LICENSES/), [REUSE.toml](REUSE.toml)). JKS Digital's changes are distributed under the
+same license.
